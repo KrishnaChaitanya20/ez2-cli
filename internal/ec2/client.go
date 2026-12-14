@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"os"
+	"os/exec"
 	"regexp"
 	"strings"
 	"time"
@@ -112,7 +114,7 @@ func ChangeInstanceState(ctx context.Context, subcmd string, args []string) erro
 	return nil
 }
 
-func ConnectToInstance(ctx context.Context, idOrName string, user string) (string, error) {
+func ConnectToInstance(ctx context.Context, idOrName string, user string) error {
 	var instanceIDRegex = regexp.MustCompile(`^i-[a-z0-9]{17}$`)
 	isId := instanceIDRegex.MatchString(idOrName)
 
@@ -130,17 +132,21 @@ func ConnectToInstance(ctx context.Context, idOrName string, user string) (strin
 	}
 
 	if instance.State.Name != types.InstanceStateNameRunning {
-		return "", errors.New("instance not running")
+		return errors.New("instance not running")
 	}
 
-	cmd := fmt.Sprintf(
+	cmdStr := fmt.Sprintf(
 		"ssh -i %s.pem %s@%s",
 		*instance.KeyName,
 		user,
 		*instance.PublicIpAddress,
 	)
 
-	return cmd, nil
+	cmd := exec.Command("cmd", "/C", cmdStr)
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+	cmd.Stdin = os.Stdin
+	return cmd.Run()
 }
 
 func mapToEc2Instances(reservations []types.Reservation) []Ec2Instances {

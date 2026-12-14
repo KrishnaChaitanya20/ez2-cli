@@ -10,7 +10,7 @@ import (
 
 	"ez2/internal/display"
 	ec2client "ez2/internal/ec2"
-	pricingclient "ez2/internal/pricing"
+	// pricingclient "ez2/internal/pricing"
 )
 
 func main() {
@@ -22,7 +22,7 @@ func main() {
 		log.Fatal(err)
 	}
 	ec2client.InitClient(cfg)
-	pricingclient.InitClient(cfg)
+	// pricingclient.InitClient(cfg)
 
 	args := os.Args[1:]
 
@@ -54,12 +54,11 @@ func main() {
 		idOrName := args[1]
 		user := args[2]
 
-		connectionString, err := ec2client.ConnectToInstance(ctx, idOrName, user)
+		err := ec2client.ConnectToInstance(ctx, idOrName, user)
 		if err != nil {
 			fmt.Println(err)
 			return
 		}
-		fmt.Println(connectionString)
 
 	default:
 		fmt.Println("Invalid usage ")
