@@ -2,3 +2,4 @@
 agents/
 ez2.exe
 **/dist
+*.exe
